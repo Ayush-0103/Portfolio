@@ -1,299 +1,215 @@
-import { useState, useRef } from "react";
-import { ExternalLink, Code, Layers, QrCode } from "lucide-react";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { Github } from "lucide-react";
+import { FadeIn, StaggerGroup, StaggerItem } from "@/components/motion/FadeIn";
 
-const projectsData = [
+type VisualVariant = "layers" | "graph" | "tree" | "index";
+
+interface Project {
+  title: string;
+  category: string;
+  description: string;
+  technologies: string[];
+  highlights: string[];
+  github: string;
+  liveUrl?: string;
+  visual: VisualVariant;
+}
+
+const projectsData: Project[] = [
   {
-    id: 1,
-    title: "EasyOps Studio",
-    shortDescription: "Business support and digital services platform",
-    fullDescription:
-      "EasyOps Studio is a comprehensive business support and digital services platform designed to help startups simplify their creative and operational workload. It acts as an extended support team, providing various services to streamline business operations and enhance productivity.",
-    technologies: ["HTML", "TypeScript", "Tailwind CSS"],
-    icon: Layers,
-    gradient: "from-violet-500 to-purple-600",
-    liveUrl: "https://easy-ops-studio.vercel.app/",
+    title: "ResumeForge AI",
+    category: "Full-Stack Resume Optimisation Platform",
+    description:
+      "A full-stack platform that helps candidates optimise their resumes against job descriptions using an asynchronous backend and retrieval-augmented AI workflows.",
+    technologies: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "TypeScript", "Next.js", "LangGraph", "ChromaDB"],
+    highlights: [
+      "Designed an asynchronous backend with 22 REST API endpoints.",
+      "Implemented separate API, service, model and schema layers.",
+      "Designed a five-table PostgreSQL schema with indexed foreign keys and connection pooling.",
+      "Implemented JWT authentication and bcrypt security.",
+      "Added background processing and failure handling.",
+    ],
+    github: "https://github.com/Ayush-0103/ResumeForge-AI",
+    visual: "layers",
   },
   {
-    id: 2,
-    title: "CalCount",
-    shortDescription: "Lightweight calorie and nutrition estimation app",
-    fullDescription:
-      "CalCount is a lightweight calorie and nutrition estimation application focused on simplicity, speed, and clarity. Built with Agentic AI capabilities, it eliminates the need for manual tracking while providing accurate nutritional insights for health-conscious users.",
-    technologies: ["N8N", "HTML", "Tailwind CSS", "Agentic AI"],
-    icon: Code,
-    gradient: "from-emerald-500 to-teal-600",
-    liveUrl: "https://cal-count-rho.vercel.app/",
+    title: "ReconAgent+",
+    category: "AI Exception Resolution Agent · Razorpay AI Buildathon 2026",
+    description:
+      "A multi-agent reconciliation system that cross-checks Razorpay, bank and ledger records, automatically resolving low-risk exceptions and escalating the rest.",
+    technologies: ["Python", "FastAPI", "Pandas", "SQLite", "React", "LangGraph", "Razorpay API"],
+    highlights: [
+      "Developed payment reconciliation across Razorpay, bank and ledger records.",
+      "Designed a multi-agent workflow for exception classification.",
+      "Automated low-risk resolutions and escalated other cases for approval.",
+      "Implemented verification checks and audit trails.",
+    ],
+    github: "https://github.com/Ayush-0103/Razorpay-ReconAgent",
+    visual: "graph",
   },
   {
-    id: 3,
-    title: "Event Attendance System",
-    shortDescription: "QR code-based registration and attendance tracking",
-    fullDescription:
-      "A modern event attendance system that utilizes QR code-based registration for seamless check-ins. Features real-time analytics dashboard for event organizers, providing insights into attendance patterns and participant engagement.",
-    technologies: ["TypeScript", "JavaScript", "CSS"],
-    icon: QrCode,
-    gradient: "from-blue-500 to-cyan-600",
-    liveUrl: "https://event-registration-system-4ejh.vercel.app/",
+    title: "Missionaries and Cannibals Solver",
+    category: "State-Space Search Application",
+    description:
+      "A classic AI search problem modelled as a graph and solved with breadth-first search, guaranteeing the shortest possible solution path.",
+    technologies: ["Python", "Flask", "Breadth-First Search", "Object-Oriented Design"],
+    highlights: [
+      "Modelled the puzzle as a graph containing at most 32 states.",
+      "Implemented BFS to guarantee the shortest solution.",
+      "Achieved an 11-move solution.",
+      "Used queues and visited sets to prevent repeated state expansion.",
+    ],
+    github: "https://github.com/Ayush-0103/Missionary-and-Cannibals",
+    visual: "tree",
   },
   {
-    id: 4,
-    title: "AI Loan Eligibility Predictor",
-    shortDescription: "AI-powered loan eligibility prediction system",
-    fullDescription:
-      "An AI-powered loan eligibility prediction system that analyzes user data to provide accurate loan eligibility assessments. Built with machine learning algorithms and modern web technologies.",
-    technologies: ["React", "Flask", "scikit-learn", "SHAP", "OpenAI API", "TailwindCSS", "Vercel/Render"],
-    icon: QrCode,
-    gradient: "from-blue-500 to-cyan-600",
-    liveUrl: "https://loan-iota-three.vercel.app/",
+    title: "Planora",
+    category: "Adaptive Study Planner Backend",
+    description:
+      "A backend service that indexes study material and generates an adaptive, personalised revision schedule using semantic retrieval.",
+    technologies: ["Python", "FastAPI", "SQLAlchemy", "FAISS", "Sentence Transformers", "OpenAI API"],
+    highlights: [
+      "Developed a document indexing and query service.",
+      "Implemented PDF chunking and embedding generation.",
+      "Used FAISS for nearest-neighbour semantic retrieval.",
+      "Built a rule-based adaptive scheduler.",
+    ],
+    github: "https://github.com/Ayush-0103/Planora",
+    visual: "index",
   },
 ];
 
-function ProjectCard({
-  project,
-  index,
-  onSelect,
-}: {
-  project: (typeof projectsData)[0];
-  index: number;
-  onSelect: () => void;
-}) {
-  const { ref, isVisible } = useScrollReveal({ threshold: 0.2 });
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-  const Icon = project.icon;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: y * 10, y: -x * 10 });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
-    setIsHovered(false);
-  };
-
+function ProjectVisual({ variant }: { variant: VisualVariant }) {
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "group cursor-pointer transition-all duration-500",
-        isVisible
-          ? "translate-y-0 opacity-100"
-          : "translate-y-12 opacity-0"
-      )}
-      style={{ 
-        transitionDelay: `${index * 150}ms`,
-        perspective: '1000px',
-      }}
+    <svg
+      viewBox="0 0 400 140"
+      className="h-full w-full"
+      stroke="hsl(var(--border))"
+      fill="none"
+      strokeWidth={1.5}
+      aria-hidden="true"
     >
-      <div
-        ref={cardRef}
-        className={cn(
-          "glass-card h-full overflow-hidden transition-all duration-300",
-          "hover:border-primary/30",
-          isHovered && "shadow-2xl shadow-primary/20"
-        )}
-        style={{
-          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) ${isHovered ? 'translateY(-8px) scale(1.02)' : ''}`,
-          transformStyle: 'preserve-3d',
-          transition: 'transform 0.15s ease-out, box-shadow 0.3s ease-out',
-        }}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={handleMouseLeave}
-        onClick={onSelect}
-      >
-        {/* Gradient Top Bar */}
-        <div className={cn("h-1.5 w-full bg-gradient-to-r transition-all duration-300", project.gradient, isHovered && "h-2")} />
+      {variant === "layers" && (
+        <>
+          <rect x="40" y="20" width="320" height="26" rx="4" className="stroke-border" />
+          <rect x="40" y="57" width="320" height="26" rx="4" className="stroke-primary/50" />
+          <rect x="40" y="94" width="320" height="26" rx="4" className="stroke-border" />
+        </>
+      )}
+      {variant === "graph" && (
+        <>
+          <circle cx="70" cy="70" r="10" className="stroke-primary/60" />
+          <circle cx="200" cy="30" r="10" className="stroke-border" />
+          <circle cx="200" cy="110" r="10" className="stroke-border" />
+          <circle cx="330" cy="70" r="10" className="stroke-primary/60" />
+          <path d="M80 70 L190 32 M80 70 L190 108 M210 30 L320 68 M210 110 L320 72" />
+        </>
+      )}
+      {variant === "tree" && (
+        <>
+          <circle cx="200" cy="24" r="9" className="stroke-primary/60" />
+          <circle cx="110" cy="70" r="9" className="stroke-border" />
+          <circle cx="200" cy="70" r="9" className="stroke-border" />
+          <circle cx="290" cy="70" r="9" className="stroke-border" />
+          <circle cx="70" cy="116" r="9" className="stroke-border" />
+          <circle cx="150" cy="116" r="9" className="stroke-primary/60" />
+          <path d="M200 33 L112 62 M200 33 L200 61 M200 33 L288 62 M110 79 L72 108 M110 79 L148 108" />
+        </>
+      )}
+      {variant === "index" && (
+        <>
+          <rect x="40" y="25" width="90" height="90" rx="4" className="stroke-border" />
+          <circle cx="60" cy="48" r="3" className="stroke-primary/70" />
+          <circle cx="85" cy="60" r="3" className="stroke-primary/70" />
+          <circle cx="65" cy="80" r="3" className="stroke-primary/70" />
+          <circle cx="100" cy="90" r="3" className="stroke-border" />
+          <path d="M150 70 L250 70" strokeDasharray="4 4" />
+          <rect x="260" y="35" width="100" height="70" rx="4" className="stroke-primary/50" />
+          <path d="M280 55 H340 M280 70 H340 M280 85 H320" />
+        </>
+      )}
+    </svg>
+  );
+}
 
-        {/* Shine Effect */}
-        <div 
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background: `radial-gradient(circle at ${(tilt.y + 5) * 10}% ${(tilt.x + 5) * 10}%, rgba(255,255,255,0.1) 0%, transparent 50%)`,
-          }}
-        />
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <StaggerItem className="card-surface flex h-full flex-col overflow-hidden">
+      <div className="flex h-36 items-center justify-center border-b border-border bg-surface px-6">
+        <ProjectVisual variant={project.visual} />
+      </div>
 
-        <div className="relative p-6">
-          {/* Icon */}
-          <div
-            className={cn(
-              "mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br text-white transition-transform duration-300",
-              project.gradient,
-              isHovered && "scale-110 shadow-lg"
-            )}
-            style={{ 
-              boxShadow: isHovered ? `0 10px 30px -10px var(--tw-shadow-color)` : undefined,
-              ['--tw-shadow-color' as string]: 'rgba(139, 92, 246, 0.5)',
-            }}
+      <div className="flex flex-1 flex-col p-6">
+        <p className="mb-1.5 font-mono text-xs uppercase tracking-wider text-primary">
+          {project.category}
+        </p>
+        <h3 className="mb-3 text-xl font-semibold text-foreground">{project.title}</h3>
+        <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+
+        <ul className="mb-5 space-y-2">
+          {project.highlights.map((point, i) => (
+            <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground">
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary/60" />
+              {point}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mb-6 flex flex-wrap gap-2">
+          {project.technologies.map((tech) => (
+            <span key={tech} className="tech-chip">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-auto flex gap-3">
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
           >
-            <Icon size={28} />
-          </div>
-
-          {/* Title */}
-          <h3 className="mb-3 text-xl font-semibold text-foreground transition-colors group-hover:text-primary">
-            {project.title}
-          </h3>
-
-          {/* Description */}
-          <p className="mb-5 text-sm leading-relaxed text-muted-foreground line-clamp-2">
-            {project.shortDescription}
-          </p>
-
-          {/* Technologies */}
-          <div className="flex flex-wrap gap-2">
-            {project.technologies.map((tech, i) => (
-              <Badge
-                key={tech}
-                variant="secondary"
-                className={cn(
-                  "bg-secondary/50 text-xs font-normal transition-all duration-300",
-                  isHovered && "bg-secondary/80 scale-105"
-                )}
-                style={{ transitionDelay: `${i * 50}ms` }}
-              >
-                {tech}
-              </Badge>
-            ))}
-          </div>
-
-          {/* View Details Slide-in */}
-          <div 
-            className={cn(
-              "mt-5 flex items-center gap-2 text-sm font-medium text-primary transition-all duration-300",
-              isHovered ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"
-            )}
-          >
-            <span>View Details</span>
-            <ExternalLink size={14} className="transition-transform group-hover:translate-x-1" />
-          </div>
+            <Github size={16} />
+            GitHub
+          </a>
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Live Demo
+            </a>
+          )}
         </div>
       </div>
-    </div>
+    </StaggerItem>
   );
 }
 
 export function Projects() {
-  const { ref, isVisible } = useScrollReveal();
-  const [selectedProject, setSelectedProject] = useState<
-    (typeof projectsData)[0] | null
-  >(null);
-
   return (
     <section id="projects" className="relative">
-      {/* Background Accent */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute left-0 top-1/2 h-[500px] w-[500px] -translate-y-1/2 rounded-full bg-primary/5 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 h-[400px] w-[400px] rounded-full bg-accent/5 blur-[120px]" />
-      </div>
+      <div className="section-container border-t border-border">
+        <FadeIn>
+          <p className="section-eyebrow">
+            <span className="text-border">04</span> / Projects
+          </p>
+          <h2 className="section-title">Featured Projects</h2>
+          <p className="section-subtitle">
+            A selection of backend, AI and systems projects — each built end-to-end.
+          </p>
+        </FadeIn>
 
-      <div className="section-container">
-        {/* Section Divider */}
-        <div className="section-divider mb-16" />
-
-        <h2
-          ref={ref}
-          className={cn(
-            "section-title transition-all duration-700",
-            isVisible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-          )}
-        >
-          <span className="gradient-text">Projects</span>
-        </h2>
-
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {projectsData.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              onSelect={() => setSelectedProject(project)}
-            />
+        <StaggerGroup className="grid gap-8 md:grid-cols-2">
+          {projectsData.map((project) => (
+            <ProjectCard key={project.title} project={project} />
           ))}
-        </div>
+        </StaggerGroup>
       </div>
-
-      {/* Project Modal */}
-      <Dialog
-        open={selectedProject !== null}
-        onOpenChange={() => setSelectedProject(null)}
-      >
-        <DialogContent className="glass-card border-white/10 sm:max-w-lg">
-          {selectedProject && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-4">
-                  <div
-                    className={cn(
-                      "flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg",
-                      selectedProject.gradient
-                    )}
-                  >
-                    <selectedProject.icon size={28} />
-                  </div>
-                  <div>
-                    <DialogTitle className="text-xl">
-                      {selectedProject.title}
-                    </DialogTitle>
-                  </div>
-                </div>
-              </DialogHeader>
-
-              <DialogDescription className="text-base leading-relaxed text-muted-foreground">
-                {selectedProject.fullDescription}
-              </DialogDescription>
-
-              <div className="space-y-4">
-                <h4 className="text-sm font-semibold text-foreground">
-                  Technologies Used
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {selectedProject.technologies.map((tech) => (
-                    <Badge
-                      key={tech}
-                      className="bg-primary/20 text-primary hover:bg-primary/30"
-                    >
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              {/* Live Project Button */}
-              <div className="pt-2">
-                <Button
-                  asChild
-                  className="btn-glow w-full bg-gradient-to-r from-primary to-accent transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/30"
-                >
-                  <a
-                    href={selectedProject.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink size={16} className="mr-2" />
-                    View Live Project
-                  </a>
-                </Button>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }

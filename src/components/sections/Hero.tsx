@@ -1,202 +1,179 @@
-import { ArrowDown, Mail, ExternalLink } from "lucide-react";
+import { ArrowRight, Download, Github, Linkedin, Mail } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { useTypingEffect } from "@/hooks/useTypingEffect";
-import { useEffect, useState } from "react";
 
-// Floating particle component
-function Particle({ delay, duration, size, left }: { delay: number; duration: number; size: number; left: number }) {
+const techStrip = ["Python", "Java", "C++", "FastAPI", "PostgreSQL", "React", "LangGraph"];
+
+const terminalLines = [
+  { prompt: "$", text: "whoami" },
+  { output: true, text: "ayush_saxena — backend & ai engineer" },
+  { prompt: "$", text: "status --current" },
+  { output: true, text: "AI Engineer Intern @ Idealabs" },
+  { prompt: "$", text: "focus" },
+  { output: true, text: '["backend systems", "scalable apis", "agentic ai"]' },
+];
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+function TerminalCard() {
   return (
-    <div
-      className="absolute rounded-full bg-gradient-to-br from-primary/30 to-accent/30 blur-sm"
-      style={{
-        width: size,
-        height: size,
-        left: `${left}%`,
-        bottom: '-10%',
-        animation: `particle-float ${duration}s linear infinite`,
-        animationDelay: `${delay}s`,
-      }}
-    />
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
+      className="card-surface w-full max-w-md overflow-hidden"
+    >
+      <div className="flex items-center gap-1.5 border-b border-border bg-surface px-4 py-3">
+        <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" />
+        <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/40" />
+        <span className="h-2.5 w-2.5 rounded-full bg-primary/50" />
+        <span className="ml-3 font-mono text-xs text-muted-foreground">system.sh</span>
+      </div>
+      <div className="space-y-2.5 px-5 py-6 font-mono text-[13px] leading-relaxed">
+        {terminalLines.map((line, i) =>
+          line.prompt ? (
+            <p key={i} className="text-foreground">
+              <span className="text-primary">{line.prompt}</span> {line.text}
+            </p>
+          ) : (
+            <p key={i} className="pl-4 text-muted-foreground">
+              {line.text}
+            </p>
+          )
+        )}
+        <p className="pt-1 text-foreground">
+          <span className="text-primary">$</span>{" "}
+          <span className="inline-block h-4 w-2 translate-y-0.5 bg-primary animate-blink" />
+        </p>
+      </div>
+    </motion.div>
   );
 }
 
-// Generate particles
-const particles = Array.from({ length: 15 }, (_, i) => ({
-  id: i,
-  delay: Math.random() * 20,
-  duration: 15 + Math.random() * 10,
-  size: 4 + Math.random() * 8,
-  left: Math.random() * 100,
-}));
-
 export function Hero() {
-  const [scrollY, setScrollY] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const typedText = useTypingEffect({
-    texts: [
-      "Computer Science Undergraduate",
-      "Software Developer",
-      "Problem Solver",
-      "Tech Enthusiast",
-    ],
-    typingSpeed: 80,
-    deletingSpeed: 40,
-    pauseDuration: 2500,
-  });
-
-  useEffect(() => {
-    setIsLoaded(true);
-    
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  // Parallax values
-  const parallaxY = scrollY * 0.3;
-  const opacityFade = Math.max(0, 1 - scrollY / 600);
-
   return (
-    <section
-      id="home"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden"
-    >
-      {/* Animated Background */}
-      <div className="absolute inset-0 -z-10">
-        {/* Gradient Base */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
-        
-        {/* Animated Gradient Orbs */}
-        <div 
-          className="absolute left-1/4 top-1/4 h-[500px] w-[500px] rounded-full bg-primary/15 blur-[100px] animate-orb"
-          style={{ transform: `translateY(${parallaxY * 0.5}px)` }}
-        />
-        <div 
-          className="absolute bottom-1/4 right-1/4 h-[400px] w-[400px] rounded-full bg-accent/15 blur-[100px] animate-orb-reverse"
-          style={{ transform: `translateY(${parallaxY * 0.3}px)` }}
-        />
-        <div 
-          className="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-[80px] animate-orb"
-          style={{ animationDelay: '-5s' }}
-        />
-        
-        {/* Floating Particles */}
-        {particles.map((particle) => (
-          <Particle key={particle.id} {...particle} />
-        ))}
+    <section id="home" className="relative flex min-h-screen items-center pt-16">
+      <div className="section-container w-full !py-16 sm:!py-20">
+        <div className="grid items-center gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mb-5 font-mono text-sm text-primary"
+            >
+              Hi, I&apos;m Ayush Saxena.
+            </motion.p>
 
-        {/* Grid Pattern Overlay */}
-        <div 
-          className="absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '50px 50px',
-          }}
-        />
-      </div>
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+            >
+              Building Software.
+              <br />
+              <span className="text-primary">Engineering Intelligent Systems.</span>
+            </motion.h1>
 
-      <div 
-        className="section-container text-center"
-        style={{ 
-          transform: `translateY(${parallaxY}px)`,
-          opacity: opacityFade,
-        }}
-      >
-        <div className="mx-auto max-w-4xl">
-          {/* Greeting */}
-          <p 
-            className={`mb-6 text-lg text-muted-foreground transition-all duration-700 ${
-              isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-            }`}
-          >
-            Hello, I'm
-          </p>
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+            >
+              I&apos;m a Computer Science undergraduate at SRM IST, focused on backend
+              engineering, scalable software systems and AI-powered applications.
+            </motion.p>
 
-          {/* Name */}
-          <h1 
-            className={`mb-8 text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl lg:text-8xl transition-all duration-700 delay-100 ${
-              isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-            }`}
-          >
-            <span className="gradient-text">Ayush Saxena</span>
-          </h1>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="mt-5 inline-flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-4 text-sm text-muted-foreground"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              </span>
+              Currently: AI Engineer Intern @ Idealabs
+            </motion.div>
 
-          {/* Typing Effect */}
-          <div 
-            className={`mb-10 h-12 transition-all duration-700 delay-200 ${
-              isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-            }`}
-          >
-            <span className="text-xl font-medium text-primary sm:text-2xl md:text-3xl">
-              {typedText}
-              <span className="ml-1 inline-block w-0.5 h-8 bg-primary animate-pulse" />
-            </span>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="mt-10 flex flex-wrap items-center gap-4"
+            >
+              <Button
+                size="lg"
+                className="group bg-primary text-primary-foreground hover:bg-primary/90"
+                onClick={() => scrollToSection("projects")}
+              >
+                Explore My Projects
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-border hover:border-primary/50">
+                <a href="/Ayush_Saxena_Resume.pdf" download="Ayush_Saxena_Resume.pdf">
+                  <Download className="mr-2 h-4 w-4" />
+                  Download Resume
+                </a>
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              className="mt-8 flex items-center gap-5"
+            >
+              <a
+                href="https://github.com/Ayush-0103"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Github size={20} />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/ayush-saxena-ab36a432a/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Linkedin size={20} />
+              </a>
+              <a
+                href="mailto:saxenaayush0103@gmail.com"
+                aria-label="Email"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Mail size={20} />
+              </a>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+              className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-6 font-mono text-xs text-muted-foreground"
+            >
+              {techStrip.map((tech, i) => (
+                <span key={tech} className="flex items-center gap-3">
+                  {tech}
+                  {i < techStrip.length - 1 && <span className="text-border">/</span>}
+                </span>
+              ))}
+            </motion.div>
           </div>
 
-          {/* Summary */}
-          <p 
-            className={`mx-auto mb-12 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg transition-all duration-700 delay-300 ${
-              isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-            }`}
-          >
-            I am a Computer Science undergraduate with a strong foundation in Java, 
-            Data Structures and Algorithms, and core computer science principles. 
-            I enjoy building clean, efficient, and scalable solutions, with hands-on 
-            experience across multiple programming languages and modern development tools.
-          </p>
-
-          {/* CTA Buttons */}
-          <div 
-            className={`flex flex-col items-center justify-center gap-4 sm:flex-row transition-all duration-700 delay-[400ms] ${
-              isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-            }`}
-          >
-            <Button
-              size="lg"
-              className="btn-glow group relative overflow-hidden bg-gradient-to-r from-primary to-accent px-8 py-6 text-base transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-primary/30"
-              onClick={() => scrollToSection("projects")}
-            >
-              <ExternalLink className="mr-2 h-5 w-5 transition-transform group-hover:rotate-12" />
-              View Projects
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="btn-glow border-white/20 px-8 py-6 text-base transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:bg-primary/10 hover:shadow-xl hover:shadow-primary/20"
-              onClick={() => scrollToSection("contact")}
-            >
-              <Mail className="mr-2 h-5 w-5 transition-transform group-hover:scale-110" />
-              Contact Me
-            </Button>
+          <div className="flex justify-center lg:justify-end">
+            <TerminalCard />
           </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div 
-          className={`absolute bottom-10 left-1/2 -translate-x-1/2 transition-all duration-700 delay-500 ${
-            isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-          }`}
-        >
-          <button
-            onClick={() => scrollToSection("education")}
-            className="group flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-            aria-label="Scroll to education"
-          >
-            <span className="text-xs uppercase tracking-widest">Scroll</span>
-            <ArrowDown size={20} className="animate-bounce" />
-          </button>
         </div>
       </div>
     </section>

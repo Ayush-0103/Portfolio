@@ -1,11 +1,15 @@
 import { Navigation } from "@/components/sections/Navigation";
 import { Hero } from "@/components/sections/Hero";
-import { Education } from "@/components/sections/Education";
-import { Projects } from "@/components/sections/Projects";
+import { About } from "@/components/sections/About";
 import { Skills } from "@/components/sections/Skills";
+import { Experience } from "@/components/sections/Experience";
+import { Projects } from "@/components/sections/Projects";
+import { Education } from "@/components/sections/Education";
 import { Certifications } from "@/components/sections/Certifications";
-import { Awards } from "@/components/sections/Awards";
+import { Achievements } from "@/components/sections/Achievements";
+import { CurrentlyExploring } from "@/components/sections/CurrentlyExploring";
 import { Contact } from "@/components/sections/Contact";
+import { Footer } from "@/components/sections/Footer";
 
 const Index = () => {
   return (
@@ -13,13 +17,17 @@ const Index = () => {
       <Navigation />
       <main>
         <Hero />
-        <Education />
-        <Projects />
+        <About />
         <Skills />
+        <Experience />
+        <Projects />
+        <Education />
         <Certifications />
-        <Awards />
+        <Achievements />
+        <CurrentlyExploring />
         <Contact />
       </main>
+      <Footer />
     </div>
   );
 };

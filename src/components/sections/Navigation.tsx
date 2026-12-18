@@ -1,16 +1,19 @@
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useActiveSection } from "@/hooks/useScrollReveal";
 
 const navLinks = [
   { label: "Home", href: "#home" },
-  { label: "Education", href: "#education" },
-  { label: "Projects", href: "#projects" },
+  { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
-  { label: "Certifications", href: "#certifications" },
+  { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#projects" },
+  { label: "Education", href: "#education" },
   { label: "Contact", href: "#contact" },
 ];
+
+const RESUME_PATH = "/Ayush_Saxena_Resume.pdf";
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -18,114 +21,123 @@ export function Navigation() {
   const activeSection = useActiveSection(navLinks.map((link) => link.href.slice(1)));
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 16);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
     setIsMobileMenuOpen(false);
   };
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 flex justify-center px-4 pt-4 md:pt-6">
-      {/* Floating Pill Container */}
-      <nav
-        className={cn(
-          "relative flex items-center justify-center rounded-full border border-white/10 bg-background/60 backdrop-blur-xl transition-all duration-500 ease-out",
-          "shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.05)]",
-          isScrolled
-            ? "px-4 py-2 md:px-8 md:py-2.5"
-            : "px-6 py-3 md:px-12 md:py-4"
-        )}
-      >
-        {/* Gradient Border Glow Effect */}
-        <div className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-primary/20 via-transparent to-accent/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300",
+        isScrolled
+          ? "border-border bg-background/80 backdrop-blur-lg"
+          : "border-transparent bg-transparent"
+      )}
+    >
+      <nav className="section-container flex items-center justify-between !py-0 h-16">
+        <a
+          href="#home"
+          onClick={(e) => handleLinkClick(e, "#home")}
+          className="font-heading text-sm font-semibold tracking-[0.15em] text-foreground"
+        >
+          AYUSH SAXENA
+        </a>
 
-        {/* Center - Desktop Navigation */}
-        {/* Center - Desktop Navigation */}
-        <ul className={cn(
-          "hidden items-center md:flex",
-          isScrolled ? "gap-6 lg:gap-8" : "gap-8 lg:gap-12"
-        )}>
+        <ul className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
                 className={cn(
-                  "group relative font-medium transition-all duration-300",
-                  isScrolled ? "text-xs" : "text-sm",
+                  "relative py-1 text-sm font-medium transition-colors duration-200",
                   activeSection === link.href.slice(1)
-                    ? "text-primary"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {link.label}
-                {/* Active/Hover Indicator */}
                 <span
                   className={cn(
-                    "absolute -bottom-1 left-1/2 h-0.5 -translate-x-1/2 rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-300",
-                    activeSection === link.href.slice(1)
-                      ? "w-full opacity-100"
-                      : "w-0 opacity-0 group-hover:w-full group-hover:opacity-50"
+                    "absolute -bottom-[1px] left-0 h-px w-full bg-primary transition-opacity duration-200",
+                    activeSection === link.href.slice(1) ? "opacity-100" : "opacity-0"
                   )}
                 />
-                {/* Glow Effect on Hover */}
-                <span className="absolute inset-0 -z-10 rounded-lg bg-primary/0 blur-lg transition-all duration-300 group-hover:bg-primary/10" />
               </a>
             </li>
           ))}
         </ul>
 
-        {/* Mobile Menu Button - Only on mobile */}
+        <div className="hidden items-center lg:flex">
+          <a
+            href={RESUME_PATH}
+            download="Ayush_Saxena_Resume.pdf"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors duration-200 hover:border-primary/50 hover:text-primary"
+          >
+            <Download size={15} />
+            Resume
+          </a>
+        </div>
+
         <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className={cn(
-            "relative rounded-full p-2 text-foreground transition-all duration-300 hover:bg-white/10 md:hidden",
-            isScrolled ? "scale-90" : "scale-100"
-          )}
+          onClick={() => setIsMobileMenuOpen((v) => !v)}
+          className="rounded-lg p-2 text-foreground lg:hidden"
           aria-label="Toggle menu"
+          aria-expanded={isMobileMenuOpen}
         >
-          {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile menu */}
       <div
         className={cn(
-          "absolute left-4 right-4 top-full mt-2 overflow-hidden rounded-2xl border border-white/10 bg-background/80 backdrop-blur-xl transition-all duration-300 md:hidden",
-          "shadow-[0_8px_32px_rgba(0,0,0,0.4)]",
-          isMobileMenuOpen
-            ? "max-h-96 opacity-100"
-            : "pointer-events-none max-h-0 opacity-0"
+          "overflow-hidden border-t border-border bg-background/95 backdrop-blur-lg transition-all duration-300 lg:hidden",
+          isMobileMenuOpen ? "max-h-[28rem] opacity-100" : "pointer-events-none max-h-0 opacity-0"
         )}
       >
-        <ul className="flex flex-col gap-1 p-4">
+        <ul className="flex flex-col gap-1 px-6 py-4">
           {navLinks.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
                 className={cn(
-                  "block rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200",
+                  "block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200",
                   activeSection === link.href.slice(1)
-                    ? "bg-primary/20 text-primary"
-                    : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-surface hover:text-foreground"
                 )}
               >
                 {link.label}
               </a>
             </li>
           ))}
+          <li className="pt-2">
+            <a
+              href={RESUME_PATH}
+              download="Ayush_Saxena_Resume.pdf"
+              className="flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2.5 text-sm font-medium text-primary-foreground"
+            >
+              <Download size={15} />
+              Download Resume
+            </a>
+          </li>
         </ul>
       </div>
     </header>
